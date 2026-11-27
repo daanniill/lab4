@@ -282,8 +282,22 @@ void write_block_bitmap(int fd)
 		errno_exit("lseek");
 	}
 
-	// TODO It's all yours
 	u8 map_value[BLOCK_SIZE];
+	// initialize to zero
+	for (u32 i = 0; i < BLOCK_SIZE; i++) {
+		map_value[i] = 0;
+	}
+
+	for (u32 byte = 0; byte < BLOCK_SIZE; byte++) {
+		u8 mask = 1;
+		for (u32 count = 0; count < 8; count++) {
+			u32 block = byte * 8 + count + 1;
+			if (block <= LAST_BLOCK || block >= NUM_BLOCKS) {
+				map_value[byte] |= mask;
+			}
+			mask = mask << 1;
+		}
+	}
 
 	if (write(fd, map_value, BLOCK_SIZE) != BLOCK_SIZE)
 	{
@@ -299,8 +313,20 @@ void write_inode_bitmap(int fd)
 		errno_exit("lseek");
 	}
 
-	// TODO It's all yours
 	u8 map_value[BLOCK_SIZE];
+	for (u32 i = 0; i < BLOCK_SIZE; i++) {
+		map_value[i] = 0;
+	}
+	for (u32 byte = 0; byte < BLOCK_SIZE; byte++) {
+		u8 mask = 1;
+		for (u32 count = 0; count < 8; count++) {
+			u32 inode = byte * 8 + count + 1;
+			if (inode <= LAST_INO || inode > NUM_INODES) {
+				map_value[byte] |= mask;
+			}
+			mask = mask << 1;
+		}
+	}
 
 	if (write(fd, map_value, BLOCK_SIZE) != BLOCK_SIZE)
 	{
