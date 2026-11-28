@@ -449,7 +449,7 @@ void write_root_dir_block(int fd)
 	u32 offset = 0;
 	struct ext2_dir_entry entry = {0};
 
-	/* "." */
+	// "."
 	entry.inode = dot_inode;
 	entry.name_len = strlen(dot_name);
 	entry.rec_len = 12;
@@ -457,7 +457,7 @@ void write_root_dir_block(int fd)
 	memcpy(block + offset + 8, dot_name, entry.name_len);
 	offset += entry.rec_len;
 
-	/* ".." */
+	// ".."
 	entry.inode = dotdot_inode;
 	entry.name_len = strlen(dotdot_name);
 	entry.rec_len = 12;
@@ -465,7 +465,7 @@ void write_root_dir_block(int fd)
 	memcpy(block + offset + 8, dotdot_name, entry.name_len);
 	offset += entry.rec_len;
 
-	/* "lost+found" */
+	// "lost+found"
 	entry.inode = lost_and_found_inode;
 	entry.name_len = strlen(lost_and_found_name);
 	entry.rec_len = 20;
@@ -473,7 +473,7 @@ void write_root_dir_block(int fd)
 	memcpy(block + offset + 8, lost_and_found_name, entry.name_len);
 	offset += entry.rec_len;
 
-	/* "hello-world" */
+	// "hello-world" 
 	entry.inode = hello_world_inode;
 	entry.name_len = strlen(hello_world_name);
 	entry.rec_len = 20;
@@ -481,7 +481,7 @@ void write_root_dir_block(int fd)
 	memcpy(block + offset + 8, hello_world_name, entry.name_len);
 	offset += entry.rec_len;
 
-	/* "hello" takes the remaining space */
+	//"hello" takes the remaining space 
 	entry.inode = hello_inode;
 	entry.name_len = strlen(hello_name);
 	entry.rec_len = BLOCK_SIZE - offset;
@@ -525,7 +525,16 @@ void write_lost_and_found_dir_block(int fd) {
 
 void write_hello_world_file_block(int fd)
 {
-	// TODO It's all yours
+	const char message[] = "Hello world\n";
+    ssize_t size = sizeof(message) - 1;  // Exclude \0. 
+
+    if (lseek(fd, BLOCK_OFFSET(HELLO_WORLD_FILE_BLOCKNO), SEEK_SET) == -1) {
+        errno_exit("lseek");
+    }
+
+    if (write(fd, message, size) != size) {
+        errno_exit("write");
+    }
 }
 
 int main(int argc, char *argv[]) {
