@@ -431,7 +431,70 @@ void write_inode_table(int fd) {
 
 void write_root_dir_block(int fd)
 {
-	// TODO It's all yours
+	u8 block[BLOCK_SIZE] = {0};
+	// define the names of the directory entries
+	const char *dot_name = ".";
+	const char *dotdot_name = "..";
+	const char *lost_and_found_name = "lost+found";
+	const char *hello_world_name = "hello-world";
+	const char *hello_name = "hello";
+
+	// define inodes for the directory entries
+	u32 dot_inode = EXT2_ROOT_INO;
+	u32 dotdot_inode = EXT2_ROOT_INO;
+	u32 lost_and_found_inode = LOST_AND_FOUND_INO;
+	u32 hello_world_inode = HELLO_WORLD_INO;
+	u32 hello_inode = HELLO_INO;
+
+	u32 offset = 0;
+	struct ext2_dir_entry entry = {0};
+
+	/* "." */
+	entry.inode = dot_inode;
+	entry.name_len = strlen(dot_name);
+	entry.rec_len = 12;
+	memcpy(block + offset, &entry, 8);
+	memcpy(block + offset + 8, dot_name, entry.name_len);
+	offset += entry.rec_len;
+
+	/* ".." */
+	entry.inode = dotdot_inode;
+	entry.name_len = strlen(dotdot_name);
+	entry.rec_len = 12;
+	memcpy(block + offset, &entry, 8);
+	memcpy(block + offset + 8, dotdot_name, entry.name_len);
+	offset += entry.rec_len;
+
+	/* "lost+found" */
+	entry.inode = lost_and_found_inode;
+	entry.name_len = strlen(lost_and_found_name);
+	entry.rec_len = 20;
+	memcpy(block + offset, &entry, 8);
+	memcpy(block + offset + 8, lost_and_found_name, entry.name_len);
+	offset += entry.rec_len;
+
+	/* "hello-world" */
+	entry.inode = hello_world_inode;
+	entry.name_len = strlen(hello_world_name);
+	entry.rec_len = 20;
+	memcpy(block + offset, &entry, 8);
+	memcpy(block + offset + 8, hello_world_name, entry.name_len);
+	offset += entry.rec_len;
+
+	/* "hello" takes the remaining space */
+	entry.inode = hello_inode;
+	entry.name_len = strlen(hello_name);
+	entry.rec_len = BLOCK_SIZE - offset;
+	memcpy(block + offset, &entry, 8);
+	memcpy(block + offset + 8, hello_name, entry.name_len);
+
+	if (lseek(fd, BLOCK_OFFSET(ROOT_DIR_BLOCKNO), SEEK_SET) == -1) {
+		errno_exit("lseek");
+	}
+	if (write(fd, block, BLOCK_SIZE) != BLOCK_SIZE) {
+		errno_exit("write");
+	}
+
 }
 
 void write_lost_and_found_dir_block(int fd) {
